@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.employment.mapper.JobApplicationMapper">
+
+    <!-- Paginated query for job application records -->
+    <select id="selectApplicationPage" resultType="com.university.employment.vo.JobApplicationVO">
+        SELECT
+            ja.id,
+            ja.student_id,
+            ja.job_id,
+            jp.title AS job_title,
+            ci.company_name,
+            ci.logo AS company_logo,
+            jp.city,
+            jp.salary_min,
+            jp.salary_max,
+            su.real_name AS student_name,
+            si.student_no,
+            si.college,
+            si.major,
+            si.grade,
+            ja.status,
+            ja.message,
+            ja.attachment_url,
+            ja.create_time,
+            ja.update_time
+        FROM job_application ja
+        LEFT JOIN job_position jp ON ja.job_id = jp.id
+        LEFT JOIN company_info ci ON jp.company_id = ci.id
+        LEFT JOIN student_info si ON ja.student_id = si.user_id
+        LEFT JOIN sys_user su ON si.user_id = su.id
+        <where>
+            <if test="params.studentId != null">
+                AND ja.student_id = #{params.studentId}
+            </if>
+            <if test="params.jobId != null">
+                AND ja.job_id = #{params.jobId}
+            </if>
+            <if test="params.status != null">
+                AND ja.status = #{params.status}
+            </if>
+        </where>
+        ORDER BY ja.create_time DESC
+    </select>
+
+    <!-- Query student job application records -->
+    <select id="selectStudentApplicationPage" resultType="com.university.employment.vo.JobApplicationVO">
+        SELECT
+            ja.id,
+            ja.student_id,
+            ja.job_id,
+            jp.title AS job_title,
+            ci.company_name,
+            ci.logo AS company_logo,
+            jp.city,
+            jp.salary_min,
+            jp.salary_max,
+            su.real_name AS student_name,
+            ja.status,
+            ja.message,
+            ja.attachment_url,
+            ja.create_time,
+            ja.update_time
+        FROM job_application ja
+        LEFT JOIN job_position jp ON ja.job_id = jp.id
+        LEFT JOIN company_info ci ON jp.company_id = ci.id
+        LEFT JOIN sys_user su ON ja.student_id = su.id
+        WHERE ja.student_id = #{studentId}
+        ORDER BY ja.create_time DESC
+    </select>
+
+    <!-- Query HR job application records -->
+    <select id="selectHrApplicationPage" resultType="com.university.employment.vo.JobApplicationVO">
+        SELECT
+            ja.id,
+            ja.student_id,
+            ja.job_id,
+            jp.title AS job_title,
+            ci.company_name,
+            ci.logo AS company_logo,
+            su.real_name AS student_name,
+            si.student_no,
+            si.college,
+            si.major,
+            si.grade,
+            ja.status,
+            ja.message,
+            ja.attachment_url,
+            ja.create_time,
+            ja.update_time
+        FROM job_application ja
+        LEFT JOIN job_position jp ON ja.job_id = jp.id
+        LEFT JOIN company_info ci ON jp.company_id = ci.id
+        LEFT JOIN student_info si ON ja.student_id = si.user_id
+        LEFT JOIN sys_user su ON si.user_id = su.id
+        WHERE jp.hr_id = #{hrId}
+        ORDER BY ja.create_time DESC
+    </select>
+
+</mapper>
+

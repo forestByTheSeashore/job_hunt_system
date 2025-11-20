@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.employment.mapper.ActivityMapper">
+
+    <!-- Paginated query for the activity list -->
+    <select id="selectActivityPage" resultType="com.university.employment.entity.Activity">
+        SELECT a.*, su.real_name as organizer_name
+        FROM activity a
+        LEFT JOIN sys_user su ON a.organizer_id = su.id
+        <where>
+            a.status = 1
+            <if test="params.type != null">
+                AND a.type = #{params.type}
+            </if>
+            <if test="params.keyword != null and params.keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{params.keyword}, '%') 
+                     OR a.description LIKE CONCAT('%', #{params.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY a.start_time ASC
+    </select>
+
+    <!-- Increment participant count -->
+    <update id="increaseParticipants">
+        UPDATE activity 
+        SET current_participants = current_participants + 1 
+        WHERE id = #{activityId}
+          AND (max_participants IS NULL OR current_participants &lt; max_participants)
+    </update>
+
+</mapper>

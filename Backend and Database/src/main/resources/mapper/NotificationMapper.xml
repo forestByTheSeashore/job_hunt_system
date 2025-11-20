@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.employment.mapper.NotificationMapper">
+
+    <!-- Paginated query for user notifications -->
+    <select id="selectUserNotificationPage" resultType="com.university.employment.entity.Notification">
+        SELECT * FROM notification
+        WHERE receiver_id = #{receiverId} AND receiver_type = #{receiverType}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- Mark notification as read -->
+    <update id="markAsRead">
+        UPDATE notification 
+        SET is_read = 1, read_time = NOW() 
+        WHERE id = #{notificationId}
+    </update>
+
+    <!-- Batch mark notifications as read -->
+    <update id="batchMarkAsRead">
+        UPDATE notification 
+        SET is_read = 1, read_time = NOW() 
+        WHERE receiver_id = #{receiverId} AND receiver_type = #{receiverType} AND is_read = 0
+    </update>
+
+</mapper>
+
